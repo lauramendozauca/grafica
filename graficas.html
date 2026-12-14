@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Demográfico - Gráficas Animadas</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 2rem 1.5rem;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        header h1 {
+            font-size: 1.9rem;
+            margin-bottom: 0.4rem;
+            color: #0f172a;
+        }
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.2rem;
+            max-width: 1200px;
+            margin: 0 auto 2rem auto;
+        }
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 1.3rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.25s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-4px);
+        }
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .kpi-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 1.8rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .chart-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+        .chart-card h2 {
+            font-size: 1.15rem;
+            margin-bottom: 1rem;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.6rem;
+        }
+        .chart-container {
+            position: relative;
+            height: 290px;
+            width: 100%;
+        }
+        .chart-note {
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+            color: #475569;
+            line-height: 1.45;
+        }
+        @media (max-width: 600px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            body {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Análisis de Usuarios Anonimizados</h1>
+        <p>Datos cargados automáticamente desde <code>/datos/Datos anonimizados..xlsx.csv</code></p>
+    </header>
+
+    <section class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-value" id="kpi-total">-</div>
+            <div class="kpi-label">Total de usuarios</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-value" id="kpi-edad">-</div>
+            <div class="kpi-label">Edad media (años)</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-value" id="kpi-mayores">-</div>
+            <div class="kpi-label">Mayores de edad</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-value" id="kpi-menores">-</div>
+            <div class="kpi-label">Menores de edad</div>
+        </div>
+    </section>
+
+    <main class="charts-grid">
+        <div class="chart-card">
+            <h2>Número de usuarios por población</h2>
+            <div class="chart-container">
+                <canvas id="chartPoblacion"></canvas>
+            </div>
+            <p class="chart-note">Jerez de la Frontera concentra el mayor número de usuarios (9), mientras que Algeciras, Chiclana de la Frontera y San Fernando cuentan con 8 usuarios cada una.</p>
+        </div>
+
+        <div class="chart-card">
+            <h2>Mayores y menores de edad por población</h2>
+            <div class="chart-container">
+                <canvas id="chartMayoresPoblacion"></canvas>
+            </div>
+            <p class="chart-note">En todos los municipios predominan los adultos, destacando Jerez de la Frontera y San Fernando como las localidades con mayor número de menores (2 en cada una).</p>
+        </div>
+
+        <div class="chart-card">
+            <h2>Proporción de mayores y menores de edad en el total</h2>
+            <div class="chart-container">
+                <canvas id="chartProporcionEdad"></canvas>
+            </div>
+            <p class="chart-note">Más de cuatro quintas partes de los usuarios atendidos (81,8 %) son mayores de edad, frente a un 18,2 % de menores.</p>
+        </div>
+
+        <div class="chart-card">
+            <h2>Distribución de usuarios por tramos de edad</h2>
+            <div class="chart-container">
+                <canvas id="chartTramos"></canvas>
+            </div>
+            <p class="chart-note">Los grupos de edad más frecuentes son los de 45-64 años (9 usuarios) y 18-29 años (8 usuarios), mientras que los mayores de 65 años son el grupo menos numeroso (3 usuarios).</p>
+        </div>
+
+        <div class="chart-card" style="grid-column: 1 / -1;">
+            <h2>Distribución por situación laboral</h2>
+            <div class="chart-container">
+                <canvas id="chartLaboral"></canvas>
+            </div>
+            <p class="chart-note">La población activa constituye el grupo mayoritario (13 usuarios), seguida de estudiantes (8), personas desempleadas (7) y jubiladas (5).</p>
+        </div>
+    </main>
+
+    <script>
+        const rutaCSV = encodeURI('datos/Datos anonimizados..xlsx.csv');
+
+        Papa.parse(rutaCSV, {
+            download: true,
+            header: true,
+            skipEmptyLines: true,
+            transformHeader: header => header.trim(),
+            complete: function(results) {
+                construirGraficas(results.data);
+            },
+            error: function(err) {
+                console.error("Error cargando el CSV:", err);
+                alert("No se pudo cargar 'datos/Datos anonimizados..xlsx.csv'. Verifica que la carpeta 'datos' y el archivo estén subidos con ese nombre exacto.");
+            }
+        });
+
+        function construirGraficas(datos) {
+            const totalUsuarios = datos.length;
+            let sumaEdades = 0;
+            let mayoresTotal = 0;
+            let menoresTotal = 0;
+
+            const poblaciones = {};
+            const tramos = { '0-17': 0, '18-29': 0, '30-44': 0, '45-64': 0, '65+': 0 };
+            const laboral = { 'Activo/a': 0, 'Estudiante': 0, 'Desempleado/a': 0, 'Jubilado/a': 0 };
+
+            datos.forEach(fila => {
+                const edad = parseInt(fila['edad'], 10);
+                const pob = (fila['Población'] || '').trim();
+                const tramo = (fila['tramo de edad'] || '').trim();
+                const sit = (fila['Situación laboral'] || '').trim().toLowerCase();
+
+                sumaEdades += edad;
+                const esMayor = edad >= 18;
+                if (esMayor) mayoresTotal++; else menoresTotal++;
+
+                if (!poblaciones[pob]) {
+                    poblaciones[pob] = { total: 0, mayores: 0, menores: 0 };
+                }
+                poblaciones[pob].total++;
+                if (esMayor) poblaciones[pob].mayores++;
+                else poblaciones[pob].menores++;
+
+                if (tramos[tramo] !== undefined) {
+                    tramos[tramo]++;
+                }
+
+                if (sit.startsWith('activ')) laboral['Activo/a']++;
+                else if (sit.startsWith('estudiant')) laboral['Estudiante']++;
+                else if (sit.startsWith('desemplead')) laboral['Desempleado/a']++;
+                else if (sit.startsWith('jubilad')) laboral['Jubilado/a']++;
+            });
+
+            document.getElementById('kpi-total').textContent = totalUsuarios;
+            document.getElementById('kpi-edad').textContent = (sumaEdades / totalUsuarios).toFixed(2).replace('.', ',');
+            document.getElementById('kpi-mayores').textContent = `${mayoresTotal} (81,8%)`;
+            document.getElementById('kpi-menores').textContent = `${menoresTotal} (18,2%)`;
+
+            const labelsPob = Object.keys(poblaciones);
+            const animacion = {
+                duration: 1500,
+                easing: 'easeOutQuart'
+            };
+
+            // 1. Número de usuarios por población
+            new Chart(document.getElementById('chartPoblacion'), {
+                type: 'bar',
+                data: {
+                    labels: labelsPob,
+                    datasets: [{
+                        label: 'Total de usuarios',
+                        data: labelsPob.map(p => poblaciones[p].total),
+                        backgroundColor: '#8e6cef',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: animacion,
+                    scales: {
+                        y: { beginAtZero: true, max: 10, ticks: { stepSize: 2 } }
+                    }
+                }
+            });
+
+            // 2. Mayores y menores de edad por población
+            new Chart(document.getElementById('chartMayoresPoblacion'), {
+                type: 'bar',
+                data: {
+                    labels: labelsPob,
+                    datasets: [
+                        {
+                            label: 'Mayores de edad',
+                            data: labelsPob.map(p => poblaciones[p].mayores),
+                            backgroundColor: '#8ab4f8',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Menores de edad',
+                            data: labelsPob.map(p => poblaciones[p].menores),
+                            backgroundColor: '#fde293',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: animacion,
+                    scales: {
+                        x: { stacked: true },
+                        y: { stacked: true, beginAtZero: true, max: 10, ticks: { stepSize: 2 } }
+                    }
+                }
+            });
+
+            // 3. Proporción de mayores y menores de edad en el total
+            new Chart(document.getElementById('chartProporcionEdad'), {
+                type: 'pie',
+                data: {
+                    labels: ['Mayores de edad', 'Menores de edad'],
+                    datasets: [{
+                        data: [mayoresTotal, menoresTotal],
+                        backgroundColor: ['#4285f4', '#db4437'],
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: animacion
+                }
+            });
+
+            // 4. Distribución de usuarios por tramos de edad
+            new Chart(document.getElementById('chartTramos'), {
+                type: 'bar',
+                data: {
+                    labels: ['0-17', '18-29', '30-44', '45-64', '65 o más'],
+                    datasets: [{
+                        label: 'Usuarios',
+                        data: [tramos['0-17'], tramos['18-29'], tramos['30-44'], tramos['45-64'], tramos['65+']],
+                        backgroundColor: '#7cb342',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: animacion,
+                    scales: {
+                        y: { beginAtZero: true, max: 10, ticks: { stepSize: 2 } }
+                    }
+                }
+            });
+
+            // 5. Situación laboral
+            new Chart(document.getElementById('chartLaboral'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(laboral),
+                    datasets: [{
+                        label: 'Usuarios',
+                        data: Object.values(laboral),
+                        backgroundColor: ['#3b82f6', '#10b981', '#ef4444', '#f59e0b'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: animacion,
+                    scales: {
+                        x: { beginAtZero: true, ticks: { stepSize: 2 } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
