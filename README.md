@@ -1,3 +1,3 @@
 # Grafica 
-[Ver gráficas](grafica/index.html) 
+[Ver gráficas](grafica.html) 
 
