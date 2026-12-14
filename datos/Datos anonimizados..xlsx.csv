@@ -1,0 +1,34 @@
+codigo,Población,Situación laboral,edad ,tramo de edad 
+USR-01,Jerez de la Frontera,Desempleada,42,30-44
+USR-02,Jerez de la Frontera,Activo,55,45-64
+USR-03,Jerez de la Frontera,Estudiante,17,0-17
+USR-04,Jerez de la Frontera,Jubilado,68,65+
+USR-05,Jerez de la Frontera,Estudiante,18,18-29
+USR-06,Jerez de la Frontera,Activo,31,30-44
+USR-07,Jerez de la Frontera,Estudiante,15,0-17
+USR-08,Jerez de la Frontera,Desempleado,35,30-44
+USR-09,Jerez de la Frontera,Activa,50,45-64
+USR-10,Algeciras,Jubilado,64,45-64
+USR-11,Algeciras,Desempleada,19,18-29
+USR-12,Algeciras,Jubilado,77,65+
+USR-13,Algeciras,Estudiante,12,0-17
+USR-14,Algeciras,Activo,37,30-44
+USR-15,Algeciras,Estudiante,24,18-29
+USR-16,Algeciras,Activo,46,45-64
+USR-17,Algeciras,Desempleada,33,30-44
+USR-18,Chiclana de la Frontera,Activo,56,45-64
+USR-19,Chiclana de la Frontera,Desempleada,21,18-29
+USR-20,Chiclana de la Frontera,Activo,28,18-29
+USR-21,Chiclana de la Frontera,Activa,38,30-44
+USR-22,Chiclana de la Frontera,Estudiante,10,0-17
+USR-23,Chiclana de la Frontera,Desempleada,45,45-64
+USR-24,Chiclana de la Frontera,Activo,23,18-29
+USR-25,Chiclana de la Frontera,Jubilada,71,65+
+USR-26,San Fernando,Activo,34,30-44
+USR-27,San Fernando,Desempleada,47,45-64
+USR-28,San Fernando,Estudiante,16,0-17
+USR-29,San Fernando,Activa,59,45-64
+USR-30,San Fernando,Activo,27,18-29
+USR-31,San Fernando,Activa,52,45-64
+USR-32,San Fernando,Activo,25,18-29
+USR-33,San Fernando,Estudiante,14,0-17
