@@ -1,2 +1,3 @@
 # Grafica 
-[Ver gráficas](gráficas.html)
+[Ver gráficas](graficas.html)
+
